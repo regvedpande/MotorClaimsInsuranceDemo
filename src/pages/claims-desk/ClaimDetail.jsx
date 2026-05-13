@@ -5,8 +5,10 @@ import PageHeader from '../../components/PageHeader.jsx';
 import StatusChip from '../../components/StatusChip.jsx';
 import DocumentStatusChip from '../../components/DocumentStatusChip.jsx';
 import ConfirmDialog from '../../components/ConfirmDialog.jsx';
+import EmptyState from '../../components/EmptyState.jsx';
 import SettlementBreakdown from '../../components/SettlementBreakdown.jsx';
 import { useApp } from '../../context/AppContext.jsx';
+import { formatClaimType } from '../../data/constants.js';
 import { formatCurrency } from '../../utils/formatCurrency.js';
 import { formatDate, formatDateTime } from '../../utils/formatDate.js';
 
@@ -43,6 +45,12 @@ export default function ClaimDetail() {
   const [tab, setTab] = useState(0);
   const [docOpen, setDocOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const surveyStatusColor = (status) => {
+    if (status === 'Approved') return 'success';
+    if (status === 'Reduced') return 'warning';
+    if (status === 'PendingReview') return 'info';
+    return 'error';
+  };
 
   return (
     <>
@@ -71,7 +79,7 @@ export default function ClaimDetail() {
             <InfoCard
               title="Claim Info"
               rows={[
-                ['Type', claim.claimType],
+                ['Type', formatClaimType(claim.claimType)],
                 ['Status', <StatusChip status={claim.status} key="status" />],
                 ['Accident Date', formatDate(claim.accidentDate)],
                 ['Ageing', `${claim.ageingDays} days`]
@@ -188,41 +196,56 @@ export default function ClaimDetail() {
           </Grid>
           <Grid item xs={12} md={8}>
             <Paper>
-              <Box sx={{ overflowX: 'auto' }}>
-                <Table>
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>Item Description</TableCell>
-                      <TableCell>Category</TableCell>
-                      <TableCell>Billed</TableCell>
-                      <TableCell>Status</TableCell>
-                      <TableCell>Admissible</TableCell>
-                      <TableCell>Reason</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {claim.lineItems.map((item) => (
-                      <TableRow
-                        key={item.id}
-                        sx={{ bgcolor: item.status === 'Approved' ? 'rgba(240,253,244,0.7)' : 'rgba(254,242,242,0.5)' }}
-                      >
-                        <TableCell>{item.description}</TableCell>
-                        <TableCell>{item.category}</TableCell>
-                        <TableCell>{formatCurrency(item.billed)}</TableCell>
-                        <TableCell>
-                          <Chip
-                            size="small"
-                            label={item.status}
-                            color={item.status === 'Approved' ? 'success' : 'error'}
-                          />
-                        </TableCell>
-                        <TableCell>{formatCurrency(item.admissible)}</TableCell>
-                        <TableCell>{item.rejectionReason || 'Accident related'}</TableCell>
+              {claim.lineItems.length === 0 ? (
+                <EmptyState
+                  icon="🧾"
+                  title="No survey line items yet"
+                  description="Once the surveyor or garage submits an estimate, the assessed parts and labour lines will appear here."
+                />
+              ) : (
+                <Box sx={{ overflowX: 'auto' }}>
+                  <Table>
+                    <TableHead>
+                      <TableRow>
+                        <TableCell>Item Description</TableCell>
+                        <TableCell>Category</TableCell>
+                        <TableCell>Billed</TableCell>
+                        <TableCell>Status</TableCell>
+                        <TableCell>Admissible</TableCell>
+                        <TableCell>Reason</TableCell>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </Box>
+                    </TableHead>
+                    <TableBody>
+                      {claim.lineItems.map((item) => (
+                        <TableRow
+                          key={item.id}
+                          sx={{
+                            bgcolor:
+                              item.status === 'Approved'
+                                ? 'rgba(240,253,244,0.7)'
+                                : item.status === 'Reduced'
+                                  ? 'rgba(254,249,195,0.55)'
+                                  : 'rgba(248,250,252,0.9)'
+                          }}
+                        >
+                          <TableCell>{item.description}</TableCell>
+                          <TableCell>{item.category}</TableCell>
+                          <TableCell>{formatCurrency(item.billed)}</TableCell>
+                          <TableCell>
+                            <Chip
+                              size="small"
+                              label={item.status}
+                              color={surveyStatusColor(item.status)}
+                            />
+                          </TableCell>
+                          <TableCell>{formatCurrency(item.admissible)}</TableCell>
+                          <TableCell>{item.rejectionReason || (item.status === 'Reduced' ? 'Survey adjustment applied' : 'Accident related')}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </Box>
+              )}
             </Paper>
           </Grid>
           <Grid item xs={12}>
