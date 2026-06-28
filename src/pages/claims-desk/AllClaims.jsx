@@ -1,4 +1,5 @@
-import { Button, Grid, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { Button, Grid, IconButton, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography } from '@mui/material';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PageHeader from '../../components/PageHeader.jsx';
@@ -7,7 +8,7 @@ import { useApp } from '../../context/AppContext.jsx';
 import { CLAIM_STATUSES, REGIONS, formatClaimType } from '../../data/constants.js';
 
 export default function AllClaims() {
-  const { claims, setSelectedClaimNumber } = useApp();
+  const { claims, setSelectedClaimNumber, notify } = useApp();
   const [query, setQuery] = useState('');
   const [type, setType] = useState('All');
   const [status, setStatus] = useState('All');
@@ -24,6 +25,15 @@ export default function AllClaims() {
       return matchText && matchType && matchStatus && matchRegion;
     });
   }, [claims, query, type, status, region]);
+
+  const copyClaimNumber = async (claimNumber) => {
+    try {
+      await navigator.clipboard.writeText(claimNumber);
+      notify(`Copied ${claimNumber}`);
+    } catch {
+      notify('Unable to copy claim number on this browser', 'error');
+    }
+  };
 
   return (
     <>
@@ -112,7 +122,20 @@ export default function AllClaims() {
             <TableBody>
               {filtered.map((claim) => (
                 <TableRow key={claim.claimNumber}>
-                  <TableCell>{claim.claimNumber}</TableCell>
+                  <TableCell>
+                    <Stack direction="row" spacing={0.5} alignItems="center">
+                      <Typography variant="body2" fontWeight={600}>{claim.claimNumber}</Typography>
+                      <Tooltip title="Copy claim number">
+                        <IconButton
+                          size="small"
+                          onClick={() => copyClaimNumber(claim.claimNumber)}
+                          aria-label={`Copy ${claim.claimNumber}`}
+                        >
+                          <ContentCopyIcon sx={{ fontSize: 16 }} />
+                        </IconButton>
+                      </Tooltip>
+                    </Stack>
+                  </TableCell>
                   <TableCell>{claim.customerName}</TableCell>
                   <TableCell>
                     <Typography variant="body2" fontWeight={600}>{claim.vehicleReg}</Typography>
