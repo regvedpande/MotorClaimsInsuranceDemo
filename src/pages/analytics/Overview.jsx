@@ -1,4 +1,4 @@
-import { Grid, MenuItem, TextField } from '@mui/material';
+import { Button, Grid, MenuItem, TextField } from '@mui/material';
 import AssignmentTurnedInIcon from '@mui/icons-material/AssignmentTurnedIn';
 import DoneAllIcon from '@mui/icons-material/DoneAll';
 import PaymentsIcon from '@mui/icons-material/Payments';
@@ -18,7 +18,7 @@ import { formatClaimType } from '../../data/constants.js';
 const TYPE_COLORS = ['#2563eb', '#d97706', '#0d9488'];
 
 export default function Overview() {
-  const { claims } = useApp();
+  const { claims, notify } = useApp();
   const [range, setRange] = useState('30');
 
   const settled = claims.filter((c) => c.status === 'Settled');
@@ -35,24 +35,48 @@ export default function Overview() {
     name: formatClaimType(row.name)
   }));
 
+  const downloadSnapshot = () => {
+    const rows = [
+      ['Metric', 'Value'],
+      ['Total Claims', claims.length],
+      ['Settled', settled.length],
+      ['Total Settlement', sumBy(claims, 'netPayable')],
+      ['Avg Settlement', Math.round(sumBy(claims, 'netPayable') / claims.length)],
+      ['Avg TAT (days)', 8],
+      ['Rejection Rate %', Math.round((rejected.length / claims.length) * 100)]
+    ];
+    const csv = rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `analytics-snapshot-${range}d.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+    notify('Analytics snapshot downloaded');
+  };
+
   return (
     <>
       <PageHeader
         title="Analytics Overview"
         subtitle="Portfolio performance and claims throughput"
         actions={
-          <TextField
-            select
-            size="small"
-            label="Date range"
-            value={range}
-            onChange={(e) => setRange(e.target.value)}
-            sx={{ minWidth: 140 }}
-          >
-            <MenuItem value="7">Last 7 days</MenuItem>
-            <MenuItem value="30">Last 30 days</MenuItem>
-            <MenuItem value="90">Last 90 days</MenuItem>
-          </TextField>
+          <>
+            <TextField
+              select
+              size="small"
+              label="Date range"
+              value={range}
+              onChange={(e) => setRange(e.target.value)}
+              sx={{ minWidth: 140 }}
+            >
+              <MenuItem value="7">Last 7 days</MenuItem>
+              <MenuItem value="30">Last 30 days</MenuItem>
+              <MenuItem value="90">Last 90 days</MenuItem>
+            </TextField>
+            <Button variant="contained" onClick={downloadSnapshot}>Download Snapshot</Button>
+          </>
         }
       />
 
