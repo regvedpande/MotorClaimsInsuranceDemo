@@ -1,5 +1,6 @@
 import { Button, Grid, IconButton, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography } from '@mui/material';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import TableSortLabel from '@mui/material/TableSortLabel';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PageHeader from '../../components/PageHeader.jsx';
@@ -13,18 +14,31 @@ export default function AllClaims() {
   const [type, setType] = useState('All');
   const [status, setStatus] = useState('All');
   const [region, setRegion] = useState('All');
+  const [ageOrder, setAgeOrder] = useState(null);
   const navigate = useNavigate();
+  const hasFilters = Boolean(query || type !== 'All' || status !== 'All' || region !== 'All');
+  const clearFilters = () => {
+    setQuery('');
+    setType('All');
+    setStatus('All');
+    setRegion('All');
+  };
 
   const filtered = useMemo(() => {
-    return claims.filter((claim) => {
-      const text = `${claim.claimNumber} ${claim.customerName} ${claim.vehicleReg}`.toLowerCase();
-      const matchText = text.includes(query.toLowerCase());
+    const search = query.trim().toLowerCase();
+    const matches = claims.filter((claim) => {
+      const text = [claim.claimNumber, claim.customerName, claim.vehicleReg, claim.vehicleMake, claim.vehicleModel].join(' ').toLowerCase();
+      const matchText = text.includes(search);
       const matchType = type === 'All' || claim.claimType === type;
       const matchStatus = status === 'All' || claim.status === status;
       const matchRegion = region === 'All' || claim.region === region;
       return matchText && matchType && matchStatus && matchRegion;
     });
-  }, [claims, query, type, status, region]);
+    if (ageOrder) {
+      matches.sort((a, b) => ageOrder === 'desc' ? b.ageingDays - a.ageingDays : a.ageingDays - b.ageingDays);
+    }
+    return matches;
+  }, [claims, query, type, status, region, ageOrder]);
 
   const copyClaimNumber = async (claimNumber) => {
     try {
@@ -103,6 +117,7 @@ export default function AllClaims() {
           <Typography variant="body2" color="text.secondary">
             Showing <strong style={{ color: '#0f172a' }}>{filtered.length}</strong> of {claims.length} claims
           </Typography>
+          <Button size="small" disabled={!hasFilters} onClick={clearFilters}>Clear filters</Button>
         </Stack>
         <Stack sx={{ overflowX: 'auto' }}>
           <Table>
@@ -113,13 +128,23 @@ export default function AllClaims() {
                 <TableCell>Vehicle</TableCell>
                 <TableCell>Type</TableCell>
                 <TableCell>Status</TableCell>
-                <TableCell>Ageing</TableCell>
+                <TableCell sortDirection={ageOrder || false}>
+                  <TableSortLabel active={Boolean(ageOrder)} direction={ageOrder || 'desc'}
+                    onClick={() => setAgeOrder((current) => current === 'desc' ? 'asc' : 'desc')}>
+                    Ageing
+                  </TableSortLabel>
+                </TableCell>
                 <TableCell>Region</TableCell>
                 <TableCell>Surveyor</TableCell>
                 <TableCell></TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
+              {filtered.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={9} align="center">No claims match these filters.</TableCell>
+                </TableRow>
+              )}
               {filtered.map((claim) => (
                 <TableRow key={claim.claimNumber}>
                   <TableCell>
