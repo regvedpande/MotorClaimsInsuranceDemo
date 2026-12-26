@@ -1,8 +1,21 @@
+![Motor Claims — INSURANCE COMMAND CENTER](docs/portfolio/cover.svg)
+
 # Motor Claims Command Center
 
-**React · Vite · JavaScript**
+`React` &nbsp; `Vite` &nbsp; `JavaScript`
 
 An interactive, multi-portal simulation of the motor insurance claims journey, from first notification through assessment and settlement analytics.
+
+[Start here](#start-here) · [Experience Highlights](#experience-highlights) · [Live Demo Flow](#live-demo-flow) · [Portfolio](https://github.com/regvedpande)
+
+---
+
+## At a glance
+
+| Interactive demo | What to explore |
+| :--- | :--- |
+| **Claimant and surveyor** | Assessment and settlement |
+| **Analytics workspace** | See the implementation and project-specific notes below. |
 
 ## Start here
 
@@ -10,16 +23,16 @@ Try claimant, surveyor, garage and claims-desk roles. Data and decisions are sim
 
 | Code & documentation | Where to start |
 | --- | --- |
-| Core entry point | [pages](src/pages) |
-| Implementation reference | [AppContext.jsx](src/context/AppContext.jsx) |
-| Implementation reference | [mockData.js](src/data/mockData.js) |
-| Additional reference | [SettlementBreakdown.jsx](src/components/SettlementBreakdown.jsx) |
+| Start with | [pages](src/pages) |
+| Implementation | [AppContext.jsx](src/context/AppContext.jsx) |
+| Implementation | [mockData.js](src/data/mockData.js) |
+| Reference | [SettlementBreakdown.jsx](src/components/SettlementBreakdown.jsx) |
 
 > Portfolio project. The notes below describe the intended implementation and setup; deployment, performance and security claims require independent validation.
 
 ---
 
-## Detailed project notes
+## Implementation guide
 
 Enterprise-style React 18 portfolio demo for a complete motor insurance claims ecosystem. The application is deployable on Vercel and uses hardcoded Indian insurance mock data, role-based portals, settlement calculations, workflow state changes, and management analytics.
 
@@ -140,3 +153,7 @@ Cashless claims pay the garage after depreciation and collect excess plus inadmi
 ## Portfolio Notes
 
 This demo is intentionally frontend-only, but it mirrors enterprise claims concepts for interview discussions: FNOL, eligibility, surveyor assignment, document review, estimate approvals, cashless authorisation, NEFT settlement, ageing reports, and executive analytics.
+
+---
+
+<sub>Regved Pande · [Engineering portfolio](https://github.com/regvedpande)</sub>
