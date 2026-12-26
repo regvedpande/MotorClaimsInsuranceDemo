@@ -1,5 +1,26 @@
 # Motor Claims Command Center
 
+**React · Vite · JavaScript**
+
+An interactive, multi-portal simulation of the motor insurance claims journey, from first notification through assessment and settlement analytics.
+
+## Start here
+
+Try claimant, surveyor, garage and claims-desk roles. Data and decisions are simulated; no real insurer or payment system is connected.
+
+| Code & documentation | Where to start |
+| --- | --- |
+| Core entry point | [pages](src/pages) |
+| Implementation reference | [AppContext.jsx](src/context/AppContext.jsx) |
+| Implementation reference | [mockData.js](src/data/mockData.js) |
+| Additional reference | [SettlementBreakdown.jsx](src/components/SettlementBreakdown.jsx) |
+
+> Portfolio project. The notes below describe the intended implementation and setup; deployment, performance and security claims require independent validation.
+
+---
+
+## Detailed project notes
+
 Enterprise-style React 18 portfolio demo for a complete motor insurance claims ecosystem. The application is deployable on Vercel and uses hardcoded Indian insurance mock data, role-based portals, settlement calculations, workflow state changes, and management analytics.
 
 ## Experience Highlights
@@ -7,7 +28,7 @@ Enterprise-style React 18 portfolio demo for a complete motor insurance claims e
 - Polished full-bleed landing page with stronger visual hierarchy and faster portal entry points
 - Refined shared navigation shell with branded top bar, structured side nav, and mobile-friendly bottom navigation
 - End-to-end claims workflows across customer, surveyor, garage, operations, and analytics roles
-- Production-ready Vite build deployed cleanly on Vercel
+- portfolio-oriented Vite build deployed cleanly on Vercel
 
 ## Live Demo Flow
 
