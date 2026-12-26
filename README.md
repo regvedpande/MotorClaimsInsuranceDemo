@@ -2,6 +2,8 @@
 
 # Motor Claims Command Center
 
+[![CI checks](https://github.com/regvedpande/MotorClaimsInsuranceDemo/actions/workflows/ci-checks.yml/badge.svg)](https://github.com/regvedpande/MotorClaimsInsuranceDemo/actions/workflows/ci-checks.yml)
+
 `React` &nbsp; `Vite` &nbsp; `JavaScript`
 
 An interactive, multi-portal simulation of the motor insurance claims journey, from first notification through assessment and settlement analytics.
